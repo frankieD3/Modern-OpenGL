@@ -33,4 +33,5 @@
 
 build/
 build-cmake/
+build-fetch*/
 *_conf*.*
