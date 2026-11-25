@@ -5,64 +5,39 @@ project(ModernOpenGL LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Ensure debug symbols are generated for MSVC
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+if(POLICY CMP0169)
+    cmake_policy(SET CMP0169 OLD)
+endif()
+set(DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+
+# Ensure debug symbols are generated for MSVC debug builds.
 if(MSVC)
+    set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} /Zi")
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /Zi")
     set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} /DEBUG")
+    set(CMAKE_SHARED_LINKER_FLAGS_DEBUG "${CMAKE_SHARED_LINKER_FLAGS_DEBUG} /DEBUG")
+    set(CMAKE_MODULE_LINKER_FLAGS_DEBUG "${CMAKE_MODULE_LINKER_FLAGS_DEBUG} /DEBUG")
 endif()
 
 find_package(OpenGL REQUIRED)
 
-set(GLEW_ROOT "C:/Program Files/Microsoft Visual Studio/18/Community/Libraries/glew-2.3.1")
-set(GLEW_DLL "")
-
-find_path(GLEW_INCLUDE_DIR
-    NAMES GL/glew.h
-    PATHS "${GLEW_ROOT}/include"
-    REQUIRED
-)
-
-set(GLEW_LIBRARY_NAMES glew32 glew)
-if(MSVC)
-    list(APPEND GLEW_LIBRARY_NAMES glew32s)
-endif()
-
-unset(GLEW_LIBRARY CACHE)
-find_library(GLEW_LIBRARY
-    NAMES ${GLEW_LIBRARY_NAMES}
-    PATHS
-        "${GLEW_ROOT}/lib/Release/x64"
-        "${GLEW_ROOT}/lib/Release/Win32"
-        "${GLEW_ROOT}/lib"
-    REQUIRED
-)
-
-if(GLEW_LIBRARY MATCHES [[glew32s(\.lib)?$]])
-    add_library(GLEW::GLEW STATIC IMPORTED)
-    set_target_properties(GLEW::GLEW PROPERTIES
-        IMPORTED_LOCATION "${GLEW_LIBRARY}"
-        INTERFACE_INCLUDE_DIRECTORIES "${GLEW_INCLUDE_DIR}"
-        INTERFACE_COMPILE_DEFINITIONS GLEW_STATIC
-    )
-else()
-    add_library(GLEW::GLEW SHARED IMPORTED)
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-        set(GLEW_DLL "${GLEW_ROOT}/bin/Release/x64/glew32.dll")
-    else()
-        set(GLEW_DLL "${GLEW_ROOT}/bin/Release/Win32/glew32.dll")
-    endif()
-    if(NOT EXISTS "${GLEW_DLL}")
-        message(FATAL_ERROR "Could not find ${GLEW_DLL}.")
-    endif()
-    set_target_properties(GLEW::GLEW PROPERTIES
-        IMPORTED_IMPLIB "${GLEW_LIBRARY}"
-        IMPORTED_LOCATION "${GLEW_DLL}"
-        INTERFACE_INCLUDE_DIRECTORIES "${GLEW_INCLUDE_DIR}"
-    )
-endif()
-
 include(FetchContent)
+
+set(BUILD_UTILS OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    glew
+    URL "https://github.com/nigels-com/glew/releases/download/glew-2.3.1/glew-2.3.1.zip"
+    URL_HASH "SHA256=09E0083AE46930ABA9B53E72C92EE1A557E24ED393526FEC26CB0EBABD834720"
+)
+FetchContent_Populate(glew)
+add_subdirectory("${glew_SOURCE_DIR}/build/cmake" "${glew_BINARY_DIR}")
+
 fetchcontent_declare(
     glm
     GIT_REPOSITORY "https://github.com/g-truc/glm"
@@ -96,26 +71,25 @@ fetchcontent_makeavailable(spdlog)
 	#"${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
 #)
 
-add_executable(ModernOpenGL main.cpp shaders.cpp)
+add_executable(ModernOpenGL main.cpp shader.cpp mesh.cpp Window.cpp)
 target_include_directories(ModernOpenGL PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/Include"
+    "${glew_SOURCE_DIR}/include"
 )
 
 # Copy the GLEW DLL next to the executable so it can be loaded at runtime.
-if(WIN32 AND GLEW_DLL)
-    if(EXISTS "${GLEW_DLL}")
-        add_custom_command(TARGET ModernOpenGL POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${GLEW_DLL}"
-                "$<TARGET_FILE_DIR:ModernOpenGL>"
-        )
-    endif()
+if(WIN32)
+    add_custom_command(TARGET ModernOpenGL POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:glew>"
+            "$<TARGET_FILE_DIR:ModernOpenGL>"
+    )
 endif()
 
 
 target_link_libraries(ModernOpenGL PRIVATE OpenGL::GL)
 target_link_libraries(ModernOpenGL PRIVATE glfw)
-target_link_libraries(ModernOpenGL PRIVATE GLEW::GLEW)
+target_link_libraries(ModernOpenGL PRIVATE glew)
 target_link_libraries(ModernOpenGL PRIVATE glm)
 target_link_libraries(ModernOpenGL PRIVATE Microsoft.GSL::GSL)
 target_link_libraries(ModernOpenGL PRIVATE spdlog)
