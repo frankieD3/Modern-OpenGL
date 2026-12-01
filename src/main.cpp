@@ -94,73 +94,61 @@ int main()
 
     // | 4 | Set up the projection matrix and get uniform locations
     //
-    GLuint uniformProjection = 0;
-    GLuint uniformModel = 0;
-    glm::mat4 projection = glm::perspective(glm::radians(45.0f),                                                 // Field of view angle in radians
-                                            mainWindow.GetBufferWidth() / GLfloat(mainWindow.GetBufferHeight()), // Aspect ratio
-                                            0.1f,                                                                // Near clipping plane
-                                            100.0f);                                                             // Far clipping plane
 
     // Main loop
-    while (!mainWindow.getShouldClose())
+    while ( !mainWindow.getShouldClose() )
     {
+      glm::mat4 projection = glm::perspective(
+          glm::radians( 45.0f ), // Field of view angle in radians
+          mainWindow.GetBufferWidth() / GLfloat( mainWindow.GetBufferHeight() ), // Aspect ratio
+          0.1f,     // Near clipping plane
+          100.0f ); // Far clipping plane
+      GLuint uniformProjection = 0;
+      GLuint uniformModel      = 0;
 
-        // | 1 | Poll for and process events
-        //
-        glfwPollEvents();
+      // | 1 | Poll for and process events
+      //
+      glfwPollEvents();
 
-        // | 2 | Clear the window
-        //
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+      // | 2 | Clear the window
+      //
+      glClearColor( 0.0f, 0.0f, 0.0f, 1.0f );
+      glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
-        // | 3 | Use the shader program for rendering
-        //
-        shaderList[0].UseShader();
-        uniformModel = shaderList[0].GetModelLocation();
-        uniformProjection = shaderList[0].GetProjectionLocation();
+      // | 3 | Use the shader program for rendering
+      //
+      shaderList[ 0 ].UseShader();
+      uniformModel      = shaderList[ 0 ].GetModelLocation();
+      uniformProjection = shaderList[ 0 ].GetProjectionLocation();
 
-        // | 4 | Set up the model matrix for mesh 1 and render it
-        //
-        glm::mat4 model(1.0f);
+      // | 4 | Set up the model matrix for mesh 1 and render it
+      //
+      glm::mat4 model( 1.0f );
 
-        model = glm::translate(model,
-                               glm::vec3(0.0f, 0.0f, -2.5f));
+      model = glm::translate( model, glm::vec3( 0.0f, 0.0f, -2.5f ) );
 
-        model = glm::scale(model,
-                           glm::vec3(0.4f, 0.4f, 1.0f));
+      model = glm::scale( model, glm::vec3( 0.4f, 0.4f, 1.0f ) );
 
-        glUniformMatrix4fv(uniformModel,
-                           1,
-                           GL_FALSE,
-                           glm::value_ptr(model));
+      glUniformMatrix4fv( uniformModel, 1, GL_FALSE, glm::value_ptr( model ) );
 
-        glUniformMatrix4fv(uniformProjection,
-                           1,
-                           GL_FALSE,
-                           glm::value_ptr(projection));
+      glUniformMatrix4fv( uniformProjection, 1, GL_FALSE, glm::value_ptr( projection ) );
 
-        meshList[0].RenderMesh();
+      meshList[ 0 ].RenderMesh();
 
-        // | 6 | Set up the model matrix for mesh 2 and render it
-        //
-        model = glm::mat4(1.0f);
-        model = glm::translate(model,
-                               glm::vec3(0.0f, 1.0f, -2.5f));
-        model = glm::scale(model,
-                           glm::vec3(0.4f, 0.4f, 1.0f));
-        glUniformMatrix4fv(uniformModel,
-                           1,
-                           GL_FALSE,
-                           glm::value_ptr(model));
+      // | 6 | Set up the model matrix for mesh 2 and render it
+      //
+      model = glm::mat4( 1.0f );
+      model = glm::translate( model, glm::vec3( 0.0f, 1.0f, -2.5f ) );
+      model = glm::scale( model, glm::vec3( 0.4f, 0.4f, 1.0f ) );
+      glUniformMatrix4fv( uniformModel, 1, GL_FALSE, glm::value_ptr( model ) );
 
-        meshList[1].RenderMesh();
+      meshList[ 1 ].RenderMesh();
 
-        glUseProgram(0);
+      glUseProgram( 0 );
 
-        // | 7 | Swap buffers
-        //
-        mainWindow.SwapBuffers();
+      // | 7 | Swap buffers
+      //
+      mainWindow.SwapBuffers();
     }
 
     // Clean up and exit

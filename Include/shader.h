@@ -7,8 +7,6 @@
 
 #include "GL/glew.h"
 
-extern GLint uniformModel;
-extern GLint uniformProjection;
 extern GLuint shader;
 extern const char *vShader;
 extern const char *fShader;
