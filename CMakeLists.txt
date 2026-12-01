@@ -66,12 +66,17 @@ fetchcontent_declare(
     GIT_SHALLOW TRUE)
 fetchcontent_makeavailable(spdlog)
 
-#file(GLOB_RECURSE VulkanEngineSources CONFIGURE_DEPENDS
+#file(GLOB_RECURSE ModernOpengl CONFIGURE_DEPENDS
 	#"${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
 	#"${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
 #)
 
-add_executable(ModernOpenGL main.cpp shader.cpp mesh.cpp Window.cpp)
+add_executable(ModernOpenGL
+    src/main.cpp
+    src/shader.cpp
+    src/mesh.cpp
+    src/Window.cpp
+)
 target_include_directories(ModernOpenGL PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/Include"
     "${glew_SOURCE_DIR}/include"
