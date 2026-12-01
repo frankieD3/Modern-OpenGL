@@ -1,21 +1,38 @@
 #include "Window.h"
 
+#include <stdio.h>
+
 Window::Window()
+    : windowWidth( 800 ),
+      windowHeight( 600 ),
+      bufferWidth( 0 ),
+      bufferHeight( 0 ),
+      mainWindow( nullptr ),
+      lastX( 0.0f ),
+      lastY( 0.0f ),
+      xChange( 0.0f ),
+      yChange( 0.0f ),
+      mouseFirstMoved( true )
 {
-    windowWidth = 800;
-    windowHeight = 600;
-    bufferWidth = 0;
-    bufferHeight = 0;
-    mainWindow = nullptr;
+  for ( size_t i = 0; i < 1024; i++ )
+    keys[ i ] = false;
 }
 
-Window::Window(GLint windowWidth, GLint windowHeight)
+Window::Window( GLint windowWidth,
+                GLint windowHeight )
+    : windowWidth( windowWidth ),
+      windowHeight( windowHeight ),
+      bufferWidth( 0 ),
+      bufferHeight( 0 ),
+      mainWindow( nullptr ),
+      lastX( 0.0f ),
+      lastY( 0.0f ),
+      xChange( 0.0f ),
+      yChange( 0.0f ),
+      mouseFirstMoved( true )
 {
-    this->windowWidth = windowWidth;
-    this->windowHeight = windowHeight;
-    bufferWidth = 0;
-    bufferHeight = 0;
-    mainWindow = nullptr;
+  for ( size_t i = 0; i < 1024; i++ )
+    keys[ i ] = false;
 }
 
 Window::~Window()
@@ -66,6 +83,14 @@ int Window::Initialize()
     //
     glfwMakeContextCurrent(mainWindow);
 
+    // Set the window user pointer so callbacks can access this Window instance
+    glfwSetWindowUserPointer( mainWindow, this );
+
+    // Handle Key + Mouse Input
+    createCallbacks();
+    // Disable the cursor for capturing mouse movement
+    glfwSetInputMode( mainWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED );
+
     // | 5 | Initialize GLEW
     //
     glewExperimental = GL_TRUE;
@@ -84,4 +109,70 @@ int Window::Initialize()
     glfwGetFramebufferSize(mainWindow, &bufferWidth, &bufferHeight);
 
     return 0;
+}
+
+void Window::handleKeys( GLFWwindow *window,
+                         int         key,
+                         int         scancode,
+                         int         action,
+                         int         mode )
+{
+  Window *theWindow = static_cast<Window *>( glfwGetWindowUserPointer( window ) );
+  if ( key == GLFW_KEY_ESCAPE && action == GLFW_PRESS )
+  {
+    glfwSetWindowShouldClose( window, GL_TRUE );
+  }
+
+  if ( key >= 0 && key < 1024 )
+  {
+    if ( action == GLFW_PRESS )
+    {
+      theWindow->keys[ key ] = true;
+    } else if ( action == GLFW_RELEASE )
+    {
+      theWindow->keys[ key ] = false;
+    }
+  }
+}
+
+/// @brief Handles mouse movement events for the window
+/// @param window The GLFW window that received the event
+/// @param xPos The new x-coordinate of the mouse cursor
+/// @param yPos The new y-coordinate of the mouse cursor
+void Window::handleMouse( GLFWwindow *window,
+                          double      xPos,
+                          double      yPos )
+{
+  Window *theWindow = static_cast<Window *>( glfwGetWindowUserPointer( window ) );
+  if ( theWindow->mouseFirstMoved )
+  {
+    theWindow->lastX           = xPos;
+    theWindow->lastY           = yPos;
+    theWindow->mouseFirstMoved = false;
+  }
+
+  theWindow->xChange = xPos - theWindow->lastX;
+  theWindow->yChange = theWindow->lastY - yPos;
+  theWindow->lastX   = xPos;
+  theWindow->lastY   = yPos;
+}
+
+GLfloat Window::getXChange()
+{
+  GLfloat theChange = xChange;
+  xChange           = 0.0f;
+  return theChange;
+}
+
+GLfloat Window::getYChange()
+{
+  GLfloat theChange = yChange;
+  yChange           = 0.0f;
+  return theChange;
+}
+
+void Window::createCallbacks()
+{
+  glfwSetKeyCallback( mainWindow, handleKeys );
+  glfwSetCursorPosCallback( mainWindow, handleMouse );
 }
