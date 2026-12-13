@@ -1,13 +1,15 @@
 #include "Window.h"
+#include "glm/glm.hpp"
+#include "glm/gtc/matrix_transform.hpp"
 
 #include <stdio.h>
 
 Window::Window()
-    : windowWidth( 800 ),
+    : mainWindow( nullptr ),
+      windowWidth( 800 ),
       windowHeight( 600 ),
       bufferWidth( 0 ),
       bufferHeight( 0 ),
-      mainWindow( nullptr ),
       lastX( 0.0f ),
       lastY( 0.0f ),
       xChange( 0.0f ),
@@ -20,11 +22,11 @@ Window::Window()
 
 Window::Window( GLint windowWidth,
                 GLint windowHeight )
-    : windowWidth( windowWidth ),
+    : mainWindow( nullptr ),
+      windowWidth( windowWidth ),
       windowHeight( windowHeight ),
       bufferWidth( 0 ),
       bufferHeight( 0 ),
-      mainWindow( nullptr ),
       lastX( 0.0f ),
       lastY( 0.0f ),
       xChange( 0.0f ),
@@ -37,78 +39,78 @@ Window::Window( GLint windowWidth,
 
 Window::~Window()
 {
-    if (mainWindow)
-    {
-        glfwDestroyWindow(mainWindow);
-        glfwTerminate();
-        mainWindow = nullptr;
-    }
+  if ( mainWindow )
+  {
+    glfwDestroyWindow( mainWindow );
+    glfwTerminate();
+    mainWindow = nullptr;
+  }
 }
 
-int Window::Initialize()    
+int Window::Initialize()
 {
 
-    // | 1 | Initialize GLFW
-    // TODO: Handle the case where GLFW initialization fails
-    //
-    if (!glfwInit())
-    {
-        printf("GLFW initialization failed!");
-        glfwTerminate();
-        return -1;
-    }
+  // | 1 | Initialize GLFW
+  // TODO: Handle the case where GLFW initialization fails
+  //
+  if ( !glfwInit() )
+  {
+    printf( "GLFW initialization failed!" );
+    glfwTerminate();
+    return -1;
+  }
 
-    // | 2 | Setup GLFW window properties
-    // Set the required OpenGL version and profile
-    //
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-    // Core profile = No backwards compatibility
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    // Allow forward compatibility
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // For MacOS compatibility
+  // | 2 | Setup GLFW window properties
+  // Set the required OpenGL version and profile
+  //
+  glfwWindowHint( GLFW_CONTEXT_VERSION_MAJOR, 3 );
+  glfwWindowHint( GLFW_CONTEXT_VERSION_MINOR, 3 );
+  // Core profile = No backwards compatibility
+  glfwWindowHint( GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE );
+  // Allow forward compatibility
+  glfwWindowHint( GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE ); // For MacOS compatibility
 
-    // | 3 | Create a GLFW window
-    // TODO: Handle the case where window creation fails
-    //
-    mainWindow = glfwCreateWindow(windowWidth, windowHeight, "OpenGL Window", nullptr, nullptr);
-    if (!mainWindow)
-    {
-        printf("GLFW window creation failed!");
-        glfwTerminate();
-        return -1;
-    }
+  // | 3 | Create a GLFW window
+  // TODO: Handle the case where window creation fails
+  //
+  mainWindow = glfwCreateWindow( windowWidth, windowHeight, "OpenGL Window", nullptr, nullptr );
+  if ( !mainWindow )
+  {
+    printf( "GLFW window creation failed!" );
+    glfwTerminate();
+    return -1;
+  }
+  glfwGetFramebufferSize( mainWindow, &bufferWidth, &bufferHeight );
 
-    // | 4 | Make the OpenGL context current
-    //
-    glfwMakeContextCurrent(mainWindow);
+  // | 4 | Make the OpenGL context current
+  //
+  glfwMakeContextCurrent( mainWindow );
 
-    // Set the window user pointer so callbacks can access this Window instance
-    glfwSetWindowUserPointer( mainWindow, this );
+  // Set the window user pointer so callbacks can access this Window instance
+  glfwSetWindowUserPointer( mainWindow, this );
 
-    // Handle Key + Mouse Input
-    createCallbacks();
-    // Disable the cursor for capturing mouse movement
-    glfwSetInputMode( mainWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED );
+  // Handle Key + Mouse Input
+  createCallbacks();
+  // Disable the cursor for capturing mouse movement
+  // glfwSetInputMode( mainWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED );
 
-    // | 5 | Initialize GLEW
-    //
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK)
-    {
-        printf("GLEW initialization failed!");
-        glfwDestroyWindow(mainWindow);
-        glfwTerminate();
-        return -1;
-    }
+  // | 5 | Initialize GLEW
+  //
+  glewExperimental = GL_TRUE;
+  if ( glewInit() != GLEW_OK )
+  {
+    printf( "GLEW initialization failed!" );
+    glfwDestroyWindow( mainWindow );
+    glfwTerminate();
+    return -1;
+  }
 
-    // | 6 | Enable depth testing, set the viewport, and get framebuffer size
-    //
-    glEnable(GL_DEPTH_TEST);
-    glViewport(0, 0, windowWidth, windowHeight);
-    glfwGetFramebufferSize(mainWindow, &bufferWidth, &bufferHeight);
+  // | 6 | Enable depth testing, set the viewport, and get framebuffer size
+  //
+  glEnable( GL_DEPTH_TEST );
+  glViewport( 0, 0, windowWidth, windowHeight );
 
-    return 0;
+  return 0;
 }
 
 void Window::handleKeys( GLFWwindow *window,
@@ -171,8 +173,36 @@ GLfloat Window::getYChange()
   return theChange;
 }
 
+/// @brief Sets up the GLFW callbacks for the window
+/// @note This includes key, mouse, and window size callbacks
 void Window::createCallbacks()
 {
   glfwSetKeyCallback( mainWindow, handleKeys );
   glfwSetCursorPosCallback( mainWindow, handleMouse );
+
+  /// @brief Handles window resize events and updates the viewport and projection matrix accordingly
+  ///
+  glfwSetWindowSizeCallback( mainWindow, []( GLFWwindow *w, int width, int height ) {
+    Window *theWindow = static_cast<Window *>( glfwGetWindowUserPointer( w ) );
+    if ( !theWindow )
+      return;
+
+    if ( width <= 0 || height <= 0 )
+      return;
+    // Update window size and viewport
+    //
+    theWindow->windowWidth  = width;
+    theWindow->windowHeight = height;
+    glfwGetFramebufferSize( w, &theWindow->bufferWidth, &theWindow->bufferHeight );
+    glViewport( 0, 0, theWindow->bufferWidth, theWindow->bufferHeight );
+
+    // recompute aspect ratio / projection matrix here
+    glm::mat4 projection =
+        glm::perspective( glm::radians( 45.0f ), // Field of view angle in radians
+                          static_cast<GLfloat>( theWindow->bufferWidth ) /
+                              static_cast<GLfloat>( theWindow->bufferHeight ), // Aspect ratio
+                          0.1f,     // Near clipping plane
+                          100.0f ); // Far clipping plane
+    return;
+  } );
 }
