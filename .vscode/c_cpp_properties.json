@@ -3,17 +3,18 @@
         {
             "name": "Win32",
             "includePath": [
-                "${workspaceFolder}\\Include",
-                "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Libraries\\glfw-3.5.1.bin.WIN64\\include",
-                "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Libraries\\glew-2.3.1\\include",
-                "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Libraries\\glm-1.0.2",
-                "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Libraries\\stb",
-                "${env:VULKAN_SDK}\\include"
+                "${workspaceFolder}/Include",
+                "${workspaceFolder}/build-cmake/_deps/glew-src/include",
+                "${workspaceFolder}/build-cmake/_deps/glfw-src/include",
+                "${workspaceFolder}/build-cmake/_deps/glm-src",
+                "${workspaceFolder}/build-cmake/_deps/spdlog-src/include",
+                "${workspaceFolder}/build-cmake/_deps/microsoft-gsl-src/include"
             ],
             "defines": [
                 "_DEBUG",
                 "UNICODE",
-                "_UNICODE"
+                "_UNICODE",
+                "SPDLOG_COMPILED_LIB"
             ],
             "windowsSdkVersion": "10.0.26100.0",
             "intelliSenseMode": "windows-msvc-x64",
@@ -22,7 +23,7 @@
             "cppStandard": "c++23",
             "configurationProvider": "ms-vscode.cmake-tools",
             "compileCommands": [
-                "${workspaceFolder}\\build-cmake\\compile_commands.json"
+                "${workspaceFolder}/build-cmake/compile_commands.json"
             ]
         }
     ],

@@ -1,8 +1,19 @@
 {
-	"folders": [
-		{
-			"path": "."
-		}
-	],
-	"settings": {}
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "c-cpp-flylint.includePaths": [
+      "${workspaceFolder}\\Include",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Libraries\\glfw-3.4.bin.WIN64\\include\\GLFW",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Libraries\\glm-1.0.2",
+      "${workspaceFolder}/build/_deps/glew-src/include",
+      "${workspaceFolder}/build/_deps/spdlog-src/include",
+    ],
+    "c-cpp-flylint.excludeFromWorkspacePaths": [
+      //"${VULKAN_SDK}/include"
+    ],
+  }
 }
