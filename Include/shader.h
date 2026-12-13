@@ -1,9 +1,8 @@
 #pragma once
 
-#include <stdio.h>
-#include <string>
-#include <iostream>
 #include <fstream>
+#include <iostream>
+#include <stdio.h>
 
 #include "GL/glew.h"
 
@@ -30,6 +29,8 @@ public:
 
     GLuint GetModelLocation();
 
+    GLuint      GetViewLocation();
+
     void UseShader();
 
     void ClearShader();
@@ -40,6 +41,8 @@ private:
     GLuint uniformModel;
 
     GLuint uniformProjection;
+
+    GLuint uniformView;
 
     void CompileShader(const char *vertexCode,
                         const char *fragmentCode);

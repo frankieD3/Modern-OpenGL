@@ -87,6 +87,7 @@ void Shader::CompileShader(const char *vertexCode,
 
     uniformModel = glGetUniformLocation(shaderID, "model");
     uniformProjection = glGetUniformLocation(shaderID, "projection");
+    uniformView       = glGetUniformLocation( shaderID, "view" );
 }
 
 /// @brief Adds a shader to the specified shader program.
@@ -124,7 +125,7 @@ void Shader::AddShader(GLuint program,
                            sizeof(elog),
                            NULL,
                            elog);
-        spdlog::error(" %d Shader compilation failed: {}\n", shaderType, elog);
+        spdlog::error( "Shader compilation failed (type {}): {}\n", shaderType, elog );
         return;
     }
 
@@ -163,6 +164,11 @@ GLuint Shader::GetModelLocation()
     return uniformModel;
 }
 
+GLuint Shader::GetViewLocation()
+{
+  return uniformView;
+}
+
 void Shader::CreateFromFiles(const char *vertexPath,
                              const char *fragmentPath)
 {
@@ -175,10 +181,10 @@ void Shader::CreateFromFiles(const char *vertexPath,
         return;
     }
 
-    const char *vextexCode = vertexString.c_str();
+    const char *vertexCode   = vertexString.c_str();
     const char *fragmentCode = fragmentString.c_str();
 
-    CreateFromString(vextexCode, fragmentCode);
+    CreateFromString( vertexCode, fragmentCode );
 }
 
 std::string Shader::ReadFile(const char *filePath)
