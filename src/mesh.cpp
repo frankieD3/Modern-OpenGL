@@ -1,4 +1,5 @@
 #include "mesh.h"
+#include <utility>
 
 /// @brief Constructor for the Mesh class.
 /// @details This constructor initializes the vertex array object (VAO), vertex buffer object (VBO),
@@ -7,6 +8,38 @@ Mesh::Mesh() : VAO(0),
                VBO(0),
                IBO(0),
                indexCount(0) {}
+
+/// @brief Move constructor for the Mesh class.
+/// @details This constructor transfers ownership of the OpenGL buffers from another Mesh instance
+/// to this one, leaving the other instance in a valid but empty state.
+Mesh::Mesh( Mesh &&other ) noexcept
+    : VAO( std::exchange( other.VAO,
+                          0 ) ),
+      VBO( std::exchange( other.VBO,
+                          0 ) ),
+      IBO( std::exchange( other.IBO,
+                          0 ) ),
+      indexCount( std::exchange( other.indexCount,
+                                 0 ) )
+{
+}
+
+/// @brief Move assignment operator for the Mesh class.
+/// @details This operator transfers ownership of the OpenGL buffers from another Mesh instance to
+/// this one, leaving the other instance in a valid but empty state.
+Mesh &Mesh::operator=( Mesh &&other ) noexcept
+{
+  if ( this != &other )
+  {
+    ClearMesh();
+    VAO        = std::exchange( other.VAO, 0 );
+    VBO        = std::exchange( other.VBO, 0 );
+    IBO        = std::exchange( other.IBO, 0 );
+    indexCount = std::exchange( other.indexCount, 0 );
+  }
+
+  return *this;
+}
 
 /// @brief Destructor for the Mesh class.
 /// @details This destructor calls ClearMesh() to delete the mesh's buffers and reset its state.
