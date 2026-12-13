@@ -76,6 +76,7 @@ add_executable(ModernOpenGL
     src/shader.cpp
     src/mesh.cpp
     src/Window.cpp
+    src/Camera.cpp
 )
 target_include_directories(ModernOpenGL PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/Include"
